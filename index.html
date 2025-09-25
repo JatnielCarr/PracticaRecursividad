@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menú Principal</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #f4f4f9;
+        }
+        .menu {
+            margin-top: 50px;
+        }
+        .menu button {
+            display: block;
+            margin: 10px auto;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            background-color: #007BFF;
+            color: white;
+        }
+        .menu button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <h1>Menú Principal</h1>
+    <div class="menu">
+        <button id="btnFactorial">Factorial</button>
+        <button id="btnFibonacci">Serie de Fibonacci</button>
+        <button id="btnMCD">Máximo Común Divisor</button>
+        <button id="btnMonedas">Devolución Mínima de Monedas</button>
+        <button id="btnHanoi">Torres de Hanoi</button>
+        <button id="btnSalir">Salir</button>
+    </div>
+    <script>
+        document.getElementById('btnFactorial').addEventListener('click', () => {
+            alert('Abrir Factorial');
+        });
+        document.getElementById('btnFibonacci').addEventListener('click', () => {
+            alert('Abrir Serie de Fibonacci');
+        });
+        document.getElementById('btnMCD').addEventListener('click', () => {
+            alert('Abrir Máximo Común Divisor');
+        });
+        document.getElementById('btnMonedas').addEventListener('click', () => {
+            alert('Abrir Devolución Mínima de Monedas');
+        });
+        document.getElementById('btnHanoi').addEventListener('click', () => {
+            alert('Abrir Torres de Hanoi');
+        });
+        document.getElementById('btnSalir').addEventListener('click', () => {
+            alert('Salir de la aplicación');
+        });
+    </script>
+</body>
+</html>
