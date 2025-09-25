@@ -1,0 +1,35 @@
+{
+  "name": "practica-recursividad",
+  "version": "1.0.0",
+  "description": "Aplicación de escritorio para ejercicios de recursividad",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "web": "start web.html",
+    "build": "electron-builder",
+    "install-electron": "npm install electron --save-dev"
+  },
+  "keywords": [
+    "recursividad",
+    "electron",
+    "javascript",
+    "desktop"
+  ],
+  "author": "Práctica Recursividad",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^27.3.11"
+  },
+  "build": {
+    "appId": "com.practica.recursividad",
+    "productName": "Práctica Recursividad",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "**/*",
+      "!node_modules"
+    ]
+  }
+}
