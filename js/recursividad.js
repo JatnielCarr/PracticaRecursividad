@@ -419,17 +419,17 @@ class CalculadorCambioMonedas {
             };
         }
         
-        // Aplicar el algoritmo codicioso para distribuir las monedas
+        // Aplicar el algoritmo recursivo para distribuir las monedas
         return this.distribuirMonedas(cambioEnCentavos);
     }
 
     // --------------------------------------------------------------------------
-    // ALGORITMO CODICIOSO PARA DISTRIBUCIÓN DE MONEDAS
+    // ALGORITMO RECURSIVO PARA DISTRIBUCIÓN DE MONEDAS
     // --------------------------------------------------------------------------
     /**
-     * Distribuye el cambio usando el mínimo número de monedas posible
-     * Implementa el algoritmo codicioso: siempre toma la mayor denominación posible
-     * Este enfoque garantiza la solución óptima para sistemas monetarios canónicos
+     * Distribuye el cambio usando recursividad pura con algoritmo codicioso
+     * Implementa recursividad: procesa una denominación y llama recursivamente para el resto
+     * Este enfoque demuestra cómo un problema iterativo se puede resolver recursivamente
      * @param {number} cantidadCentavos - Cantidad total a cambiar en centavos
      * @returns {Object} - Distribución detallada de monedas y estadísticas
      */
@@ -441,27 +441,146 @@ class CalculadorCambioMonedas {
             totalMonedas: 0                  // Contador total de monedas físicas
         };
         
-        let restante = cantidadCentavos; // Cantidad restante por distribuir
-        
-        // ALGORITMO CODICIOSO: recorrer denominaciones de mayor a menor
-        for (let i = 0; i < this.denominaciones.length; i++) {
-            const denominacion = this.denominaciones[i];
+        // Función recursiva interna para procesar denominaciones
+        const procesarDenominacion = (restante, indice) => {
+            // CASO BASE: hemos procesado todas las denominaciones
+            if (indice >= this.denominaciones.length) {
+                return; // Terminar recursión
+            }
+            
+            const denominacion = this.denominaciones[indice];
             
             // Calcular cuántas monedas de esta denominación podemos usar
             const cantidad = Math.floor(restante / denominacion);
             
             // Agregar esta denominación al resultado (aunque sea 0)
             resultado.monedas.push({
-                denominacion: this.nombresMonedas[i],
+                denominacion: this.nombresMonedas[indice],
                 cantidad: cantidad
             });
             
-            // Actualizar contadores
+            // Actualizar contador total
             resultado.totalMonedas += cantidad;
-            restante = restante % denominacion; // Calcular nuevo resto
-        }
+            
+            // CASO RECURSIVO: procesar la siguiente denominación con el resto
+            const nuevoRestante = restante % denominacion;
+            procesarDenominacion(nuevoRestante, indice + 1);
+        };
+        
+        // Iniciar la recursión desde la primera denominación
+        procesarDenominacion(cantidadCentavos, 0);
         
         return resultado;
+    }
+
+    // --------------------------------------------------------------------------
+    // VERSIÓN RECURSIVA AVANZADA CON TRAZADO EDUCATIVO
+    // --------------------------------------------------------------------------
+    /**
+     * Versión recursiva con trazado paso a paso para fines educativos
+     * Muestra cómo la recursión procesa cada denominación
+     * @param {number} cantidadCentavos - Cantidad a cambiar en centavos
+     * @returns {Object} - Resultado con trazado del proceso recursivo
+     */
+    static distribuirMonedasConTrazado(cantidadCentavos) {
+        const pasos = [];
+        const monedas = [];
+        let totalMonedas = 0;
+        
+        // Función recursiva con trazado
+        function procesarConPasos(restante, indice, nivel = 0) {
+            const indentacion = "  ".repeat(nivel);
+            
+            // CASO BASE: fin de denominaciones
+            if (indice >= CalculadorCambioMonedas.denominaciones.length) {
+                pasos.push(`${indentacion}✅ Recursión completada - todas las denominaciones procesadas`);
+                return;
+            }
+            
+            const denominacion = CalculadorCambioMonedas.denominaciones[indice];
+            const nombreMoneda = CalculadorCambioMonedas.nombresMonedas[indice];
+            
+            // Calcular cantidad de monedas para esta denominación
+            const cantidad = Math.floor(restante / denominacion);
+            const nuevoRestante = restante % denominacion;
+            
+            // Registrar el paso
+            pasos.push(`${indentacion}🪙 Procesando ${nombreMoneda} (${denominacion}¢):`);
+            pasos.push(`${indentacion}   Restante: ${restante}¢ ÷ ${denominacion}¢ = ${cantidad} monedas`);
+            pasos.push(`${indentacion}   Nuevo restante: ${restante}¢ % ${denominacion}¢ = ${nuevoRestante}¢`);
+            
+            // Agregar al resultado
+            monedas.push({
+                denominacion: nombreMoneda,
+                cantidad: cantidad
+            });
+            totalMonedas += cantidad;
+            
+            // CASO RECURSIVO: continuar con la siguiente denominación
+            if (nuevoRestante > 0 && indice + 1 < CalculadorCambioMonedas.denominaciones.length) {
+                pasos.push(`${indentacion}🔄 Llamada recursiva para el restante ${nuevoRestante}¢`);
+            }
+            
+            procesarConPasos(nuevoRestante, indice + 1, nivel + 1);
+        }
+        
+        pasos.push(`📊 Iniciando distribución recursiva de ${cantidadCentavos}¢:`);
+        procesarConPasos(cantidadCentavos, 0);
+        
+        return {
+            cambio: cantidadCentavos / 100,
+            monedas: monedas,
+            totalMonedas: totalMonedas,
+            trazado: pasos
+        };
+    }
+
+    // --------------------------------------------------------------------------
+    // MÉTODO PÚBLICO PARA GENERAR PROCESO EDUCATIVO
+    // --------------------------------------------------------------------------
+    /**
+     * Genera el proceso completo del cambio de monedas con explicación paso a paso
+     * Útil para mostrar cómo funciona la recursividad en este problema
+     * @param {number} costo - Costo del producto en pesos
+     * @param {number} pagado - Dinero pagado en pesos
+     * @returns {string[]} - Array con los pasos del proceso recursivo
+     */
+    static generarProceso(costo, pagado) {
+        // Validar y calcular cambio
+        const costoValidado = ValidadorNumerico.validarDecimal(costo, "costo del producto");
+        const pagadoValidado = ValidadorNumerico.validarDecimal(pagado, "dinero pagado");
+        
+        if (pagadoValidado < costoValidado) {
+            throw new Error("💰 Error: El dinero pagado debe ser mayor o igual al costo");
+        }
+        
+        const cambioEnPesos = pagadoValidado - costoValidado;
+        const cambioEnCentavos = Math.round(cambioEnPesos * 100);
+        
+        if (cambioEnCentavos === 0) {
+            return ["✅ No hay cambio que devolver - pago exacto"];
+        }
+        
+        // Generar el trazado recursivo
+        const resultado = this.distribuirMonedasConTrazado(cambioEnCentavos);
+        
+        // Agregar resumen al final
+        const resumen = [
+            "",
+            "📋 RESUMEN DEL CAMBIO RECURSIVO:",
+            `💰 Cambio total: $${resultado.cambio.toFixed(2)}`,
+            `🪙 Total de monedas físicas: ${resultado.totalMonedas}`,
+            "",
+            "📦 Distribución final:"
+        ];
+        
+        resultado.monedas.forEach(moneda => {
+            if (moneda.cantidad > 0) {
+                resumen.push(`   ${moneda.cantidad} × ${moneda.denominacion}`);
+            }
+        });
+        
+        return [...resultado.trazado, ...resumen];
     }
 }
 
